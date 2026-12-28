@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Fragment, useState } from 'react'
-import { Navigate } from 'react-router-dom'
 import { FilmLink, PosterLink } from '../components/FilmLink'
+import { NeedProfile } from '../components/NeedProfile'
 import { Poster } from '../components/Poster'
 import { Ad, Shell } from '../components/Shell'
 import { Gauge, Stars } from '../components/Signals'
@@ -187,7 +187,7 @@ function Shelf({ f, show, order }: { f: FranchiseGroup; show: Show; order: Order
 
 export function Franchises() {
   const { profile } = useProfile()
-  if (!profile) return <Navigate to="/" replace />
+  if (!profile) return <NeedProfile />
   return <FranchisesFor profile={profile} />
 }
 

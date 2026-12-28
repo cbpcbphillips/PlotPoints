@@ -1,7 +1,7 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { useRef, useState, type FormEvent } from 'react'
-import { Navigate } from 'react-router-dom'
 import { FilmLink, PosterLink } from '../components/FilmLink'
+import { NeedProfile } from '../components/NeedProfile'
 import { Poster } from '../components/Poster'
 import { Ad, Shell } from '../components/Shell'
 import { ErrorNote, Loading, PageTitle } from '../components/States'
@@ -83,8 +83,8 @@ function AddPerson({ taken, onAdd }: { taken: string[]; onAdd: (m: GroupMember) 
   }
 
   return (
-    <form onSubmit={submit} noValidate className="mt-4 grid gap-4 sm:max-w-xl">
-      <div className="grid gap-1.5">
+    <form onSubmit={submit} noValidate className="mt-4 grid grid-cols-1 gap-4 sm:max-w-xl">
+      <div className="grid grid-cols-1 gap-1.5">
         <label htmlFor="g-name" className="font-bold">
           Their name <span className="font-normal text-muted">(optional)</span>
         </label>
@@ -94,10 +94,10 @@ function AddPerson({ taken, onAdd }: { taken: string[]; onAdd: (m: GroupMember) 
           maxLength={MAX_NAME - 4}
           onChange={(e) => setLabel(e.target.value)}
           autoComplete="off"
-          className="min-h-11 rounded-[10px] border-[1.5px] border-field bg-bg px-4 text-base text-ink"
+          className="min-h-11 w-full min-w-0 rounded-[10px] border-[1.5px] border-field bg-bg px-4 text-base text-ink"
         />
       </div>
-      <div className="grid gap-1.5">
+      <div className="grid grid-cols-1 gap-1.5">
         <label htmlFor="g-user" className="font-bold">
           Letterboxd username
         </label>
@@ -109,7 +109,7 @@ function AddPerson({ taken, onAdd }: { taken: string[]; onAdd: (m: GroupMember) 
           autoCorrect="off"
           spellCheck={false}
           aria-describedby="g-hint"
-          className="min-h-11 rounded-[10px] border-[1.5px] border-field bg-bg px-4 text-base text-ink"
+          className="min-h-11 w-full min-w-0 rounded-[10px] border-[1.5px] border-field bg-bg px-4 text-base text-ink"
         />
         <p id="g-hint" className="m-0 text-sm text-muted">
           A username only brings in their latest 50 or so entries. Their export loads their full
@@ -149,7 +149,7 @@ function AddPerson({ taken, onAdd }: { taken: string[]; onAdd: (m: GroupMember) 
 /** One film, and how well each person in the group would take to it. */
 function GroupRow({ r }: { r: Result }) {
   return (
-    <li className="panel grid grid-cols-[92px_1fr] gap-4 sm:grid-cols-[110px_1fr]">
+    <li className="panel grid gap-4 @min-[13rem]:grid-cols-[92px_1fr] sm:grid-cols-[110px_1fr]">
       <PosterLink id={r.tmdb_id}>
         <Poster id={r.tmdb_id} title={r.title} path={r.poster_path} />
       </PosterLink>
@@ -170,7 +170,7 @@ function GroupRow({ r }: { r: Result }) {
           {(r.fit ?? []).map((f) => (
             <li
               key={f.member}
-              className="grid grid-cols-[minmax(4rem,9rem)_1fr_5.5rem] items-center gap-3"
+              className="grid grid-cols-[minmax(3rem,9rem)_1fr_5.5rem] items-center gap-3"
             >
               <span className="truncate text-sm">{f.member}</span>
               <span className="h-2 rounded-full bg-surface2" aria-hidden="true">
@@ -203,7 +203,7 @@ function GroupRow({ r }: { r: Result }) {
 /** `/together` : one list for everyone in the room, built by taking turns. */
 export function Together() {
   const { profile } = useProfile()
-  if (!profile) return <Navigate to="/" replace />
+  if (!profile) return <NeedProfile />
   return <TogetherFor profile={profile} />
 }
 
@@ -295,7 +295,7 @@ function TogetherFor({ profile }: { profile: Profile }) {
             &ldquo;Top 3%&rdquo; means the film is in that person&rsquo;s best 3% of everything we
             could suggest to them.
           </p>
-          <ol className="m-0 grid list-none gap-4 p-0">
+          <ol className="@container m-0 grid list-none gap-4 p-0">
             {results.map((r) => (
               <GroupRow key={r.media_key} r={r} />
             ))}

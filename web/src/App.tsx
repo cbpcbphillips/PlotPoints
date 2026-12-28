@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { NotFound } from './pages/NotFound'
 import { Browse } from './pages/Browse'
 import { BrowseFacet } from './pages/BrowseFacet'
 import { Film } from './pages/Film'
@@ -74,7 +75,7 @@ export default function App() {
               <Route path="/about" element={<About />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/settings" element={<Settings />} />
-              <Route path="*" element={<Landing />} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
         </GroupProvider>

@@ -35,10 +35,10 @@ export function About() {
           how close it sits to them.
         </p>
         <p className="m-0">
-          The catalog holds {meta.data ? meta.data.titles.toLocaleString() : 'about 23,700'} films
-          with at least 100 votes on TMDB. Films shorter than an hour are left out of the
-          recommendations, and a film is nudged down if its TMDB rating is below the standard of the
-          films you like.
+          The catalog holds {meta.data ? meta.data.titles.toLocaleString() : 'over 20,000'} films.
+          Only films with at least 100 votes on TMDB are recommended, films shorter than an hour are
+          left out, and a film is nudged down if its TMDB rating is below the standard of the films
+          you like.
         </p>
       </Block>
 
@@ -51,7 +51,7 @@ export function About() {
         <p className="m-0">
           <b>Match</b> is the cosine similarity between a recommendation and the films that explain
           it, averaged and shown as a percentage. 100% would be a film identical to the ones you
-          rated highly; unrelated films sit around 30 to 40%, so 60% is a strong match. Because the
+          rated highly; unrelated films sit around 30%, so 60% is a strong match. Because the
           list is ordered by score, match is not strictly decreasing down it, and that is expected.
         </p>
         <p className="m-0">
@@ -139,10 +139,28 @@ export function Privacy() {
       <PageTitle title="Privacy" />
       <Block title="What stays on your device">
         <p className="m-0">
-          PlotPoints has no accounts. Your Letterboxd export is read in your browser, and your films
-          and ratings are kept in this browser&rsquo;s storage so your list is still here next
-          visit. To make a recommendation, the films you have seen and their ratings are sent to the
-          server, used to compute your list, and not kept.
+          PlotPoints has no accounts. Your Letterboxd export is read in your browser and the file
+          itself is not uploaded. Your films and ratings are kept in this browser&rsquo;s storage so
+          your list is still here next visit.
+        </p>
+      </Block>
+      <Block title="What is sent, and what is saved without asking">
+        <p className="m-0">
+          To match an export, each film&rsquo;s title, year, rating and whether it was a rewatch are
+          sent to the server. For titles it cannot match, the server asks TMDB, sending the title
+          and year and nothing else about you. If you import by username, the username is sent and
+          the server reads that public Letterboxd feed. To make recommendations, the films you have
+          seen and their ratings are sent to the server and used to compute your list. None of those
+          ratings are saved unless you tick the box described below.
+        </p>
+        <p className="m-0">
+          On every import, whether or not you tick the box, the server saves the TMDB ids of films
+          the catalog lacks, so they can be added later. No rating, name or username is saved with
+          them.
+        </p>
+        <p className="m-0">
+          Posters and backdrops load straight from TMDB&rsquo;s image server, which sees your
+          internet address, as any image host does.
         </p>
       </Block>
       <Block title="What the server logs">
@@ -183,24 +201,31 @@ export function Privacy() {
       <Block title="Watching together">
         <p className="m-0">
           If you add other people to a group, their films and ratings are kept in this browser too,
-          next to yours, and sent to the server only to rank that one list. They are never stored on
-          the server, and the consent box above covers only your own history. Only add people who
-          are happy for you to use their ratings; you can remove them, or everyone, at any time from
-          the Together page.
+          next to yours, and sent to the server to match their import and rank the group&rsquo;s
+          list. Their ratings are not saved on the server; the ids of films the catalog lacks are,
+          as for any import. The box on the import form covers only your own history. Only add
+          people who are happy for you to use their ratings; you can remove them, or everyone, at
+          any time from the Together page.
         </p>
       </Block>
-      <Block title="What is stored, unless you opt out">
+      <Block title="What is stored if you tick the box">
         <p className="m-0">
-          When you import, the box that lets PlotPoints keep a copy of your film list is ticked for
-          you. Untick it and nothing is kept. If you leave it ticked, PlotPoints keeps a TMDB id,
-          your rating and whether it was a rewatch for each film, to improve the project. It is
-          anonymous: your Letterboxd username and your name are never sent with it, so the copy
-          cannot be tied back to you. Your reviews, tags and the file itself are never sent.
+          When you import, you can tick a box to let PlotPoints keep a copy of your film list, to
+          improve the project. It starts unticked. If you tick it, PlotPoints keeps each
+          film&rsquo;s TMDB id and type, your rating and whether it was a rewatch, plus the date and
+          whether it came from an export or a username. Your Letterboxd username and your name are
+          not sent with the copy. Your reviews, tags and the file itself are never sent.
+        </p>
+        <p className="m-0">
+          If you add more history with the box ticked, the new copy replaces the earlier one, which
+          is removed the next time the pipeline runs. With the box unticked, the earlier copy stays
+          as it was.
         </p>
         <p className="m-0">
           Keeping a copy gives you a deletion token, kept in this browser. It is the only way to
-          delete what was stored, because there is no account to sign in to, so clearing this
-          browser&rsquo;s data without deleting first means the copy can no longer be removed.
+          delete what was stored, because there is no account to sign in to. If you clear this
+          browser&rsquo;s data without deleting the copy or saving the token first, the copy can no
+          longer be removed.
         </p>
       </Block>
       <Block title="Delete my data" id="delete">
@@ -217,10 +242,17 @@ export function Privacy() {
             >
               Delete my stored ratings
             </button>
+            <p className="m-0 basis-full">
+              Your deletion token is below. Save it if you may clear this browser&rsquo;s data.
+              <code className="mt-2 block select-all break-all rounded-lg bg-surface px-3 py-2 text-ink">
+                {profile.deletionToken}
+              </code>
+            </p>
           </div>
         ) : (
           <p className="m-0">
-            Nothing of yours is stored. If you saved a token elsewhere, use it here:
+            This browser has no deletion token, so it does not know of a stored copy. If you saved a
+            token, use it here:
           </p>
         )}
         <form

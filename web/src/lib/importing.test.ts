@@ -1,5 +1,12 @@
-import { describe, expect, it } from 'vitest'
-import { fromFeed, fromMatch, mergeMissing, stillMissing } from './importing'
+import { describe, expect, it, vi } from 'vitest'
+import {
+  fromFeed,
+  fromMatch,
+  mergeMissing,
+  replaceStoredCopy,
+  returnPath,
+  stillMissing,
+} from './importing'
 import type { MatchResponse } from './types'
 
 const response: MatchResponse = {
@@ -44,5 +51,45 @@ describe('importing', () => {
     expect(merged).toHaveLength(3)
     expect(stillMissing(merged, [9]).map((m) => m.title)).toEqual(['Golden Boy', 'Baby Reindeer', 'Nothing'])
     expect(stillMissing(merged, []).map((m) => m.title)).toEqual(['Baby Reindeer', 'Nothing'])
+  })
+})
+
+describe('replaceStoredCopy', () => {
+  const store = () => vi.fn(async () => ({ token: 'new' }))
+
+  it('only stores when there is no old token', async () => {
+    const remove = vi.fn(async () => {})
+    expect(await replaceStoredCopy(undefined, remove, store())).toBe('new')
+    expect(remove).not.toHaveBeenCalled()
+  })
+
+  it('deletes the old copy before storing the new one', async () => {
+    const calls: string[] = []
+    const token = await replaceStoredCopy(
+      'old',
+      async (t) => void calls.push(`delete ${t}`),
+      async () => (calls.push('store'), { token: 'new' }),
+    )
+    expect(token).toBe('new')
+    expect(calls).toEqual(['delete old', 'store'])
+  })
+
+  it('stores nothing if the delete fails', async () => {
+    const save = store()
+    const remove = async () => {
+      throw new Error('offline')
+    }
+    await expect(replaceStoredCopy('old', remove, save)).rejects.toThrow('offline')
+    expect(save).not.toHaveBeenCalled()
+  })
+})
+
+describe('returnPath', () => {
+  it('takes only internal paths', () => {
+    expect(returnPath({ from: '/browse/genre/Drama?era=1990' })).toBe('/browse/genre/Drama?era=1990')
+    for (const from of ['https://evil.test', '//evil.test', '/\\evil.test', 5]) {
+      expect(returnPath({ from })).toBeUndefined()
+    }
+    expect(returnPath(null)).toBeUndefined()
   })
 })

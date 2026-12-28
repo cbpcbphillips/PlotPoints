@@ -59,3 +59,22 @@ export function stillMissing(missing: MissingFilm[], missingIds: number[]): Miss
   const lacking = new Set(missingIds)
   return missing.filter((m) => m.reason !== 'not_in_catalog' || (m.tmdb_id != null && lacking.has(m.tmdb_id)))
 }
+
+/**
+ * Store a new consented copy in place of the old one and return its deletion token. The old copy
+ * goes first: if that fails nothing new is stored, so there is never a copy without a saved token.
+ */
+export async function replaceStoredCopy(
+  oldToken: string | undefined,
+  remove: (token: string) => Promise<unknown>,
+  store: () => Promise<{ token: string }>,
+): Promise<string> {
+  if (oldToken) await remove(oldToken)
+  return (await store()).token
+}
+
+/** The page to go back to after an import, taken from router state. Internal paths only. */
+export function returnPath(state: unknown): string | undefined {
+  const from = (state as { from?: unknown } | null)?.from
+  return typeof from === 'string' && /^\/(?![/\\])/.test(from) ? from : undefined
+}

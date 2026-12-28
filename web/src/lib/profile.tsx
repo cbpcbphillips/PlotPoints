@@ -3,8 +3,9 @@ import { clearSavedList } from './savedLists'
 import type { Film, MissingFilm } from './types'
 
 /**
- * The only thing PlotPoints remembers about a person, and it never leaves their browser unless
- * they ticked the consent box: their films, plus the token that lets them delete a stored import.
+ * What this browser remembers about a person: their films, plus the token that lets them delete a
+ * stored import. The films are sent to the server to compute lists, and stored there only if the
+ * consent box was ticked.
  * There are no accounts; "switch user" is just clearing this.
  */
 export interface Profile {

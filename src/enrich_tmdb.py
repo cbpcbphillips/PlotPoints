@@ -64,7 +64,11 @@ def tmdb_get(session, api_key, path, params=None):
     url = f"{TMDB_BASE_URL}{path}"
 
     for _attempt in range(5):
-        response = session.get(url, params=params, timeout=REQUEST_TIMEOUT)
+        try:
+            response = session.get(url, params=params, timeout=REQUEST_TIMEOUT)
+        except requests.RequestException as exc:
+            # requests' message embeds ?api_key=<secret>; `from None` keeps it out of tracebacks too
+            raise type(exc)(f"{type(exc).__name__} for {url}") from None
 
         if response.status_code == 429:
             retry_after = float(response.headers.get("Retry-After", 1))

@@ -30,7 +30,7 @@ Decisions already made (change them in the roadmap if you disagree):
 |---|---|---|
 | API host | Cloud Run, scale to zero, 1 GB, max 3 instances | Free at friends' traffic and capped so it cannot become a bill. First visit after idle waits a few seconds; Render Standard ($25 a month, 2 GB, always on) is the no-cold-start alternative |
 | Frontend host | Cloudflare Pages | `web/public/_redirects` handles the single-page fallback; free and fast; the domain is one click if bought there |
-| Consent storage | The S3 inbox (section 5b) before inviting anyone | The import box is ticked by default and sends anonymous ratings, which need somewhere real to land |
+| Consent storage | The S3 inbox (section 5b) before inviting anyone | Ticking the import box sends anonymous ratings, which need somewhere real to land |
 | Snapshot refresh | Monthly, by hand | `just snapshot`, then rebuild and redeploy |
 | Audience measurement | Cloudflare Web Analytics | Cookieless and free; the Privacy page says so when `VITE_ANALYTICS=true` |
 

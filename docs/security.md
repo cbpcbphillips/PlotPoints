@@ -57,8 +57,8 @@ be blocked and the site will look empty. To test a change safely, rename the hea
 
 ## Residual risks and what to do about them
 
-- **Consent is on by default.** Fine for friends in the US; not valid GDPR consent for EU visitors
-  (`docs/roadmap.md`, decision on consent). Revisit before any public or EU-facing launch.
+- **Consent is opt-in** (it was pre-ticked until this was changed). The rest of the GDPR picture has
+  not been reviewed; see `docs/roadmap.md` before any public or EU-facing launch.
 - **Google's request log keeps full URLs for about 30 days.** The Privacy page says so. To stop
   recording them: Logs Router, `_Default` sink, add an exclusion for
   `logName:"run.googleapis.com%2Frequests"`. That also hides the request list in the Cloud Run

@@ -8,9 +8,9 @@ import type { CsvRow } from './types'
  *   ratings.csv  Date, Name, Year, Letterboxd URI, Rating                  current rating per film
  *   diary.csv    Date, Name, Year, Letterboxd URI, Rating, Rewatch, Tags, Watched Date
  *
- * It is all parsed here, in the browser: the file never leaves the device unless the person
- * ticks the consent box, and then only the (tmdb_id, rating, rewatch) rows are sent, never the
- * file itself, reviews or tags.
+ * It is all parsed here, in the browser: the file itself, reviews and tags never leave the device.
+ * Title, year, rating and rewatch are sent to the server to be matched; a copy is stored only if
+ * the person ticks the consent box.
  */
 export type Row = Record<string, string>
 export interface ExportTables {

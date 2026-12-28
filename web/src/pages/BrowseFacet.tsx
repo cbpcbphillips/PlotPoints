@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Fragment } from 'react'
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
 import { FilmCard } from '../components/FilmCard'
+import { NeedProfile } from '../components/NeedProfile'
 import { PeopleSearch } from '../components/PeopleSearch'
 import { Ad, Shell } from '../components/Shell'
 import { ErrorNote, Loading, PageTitle } from '../components/States'
@@ -32,7 +33,7 @@ export function BrowseFacet() {
   const { kind: rawKind, value = '' } = useParams()
   const { search } = useLocation()
   const kind = parseFacetKind(rawKind)
-  if (!profile) return <Navigate to="/" replace />
+  if (!profile) return <NeedProfile />
   if (!kind || !value) return <Navigate to="/browse" replace />
   return <FacetResults profile={profile} facets={facetsFromUrl(kind, value, search)} />
 }
@@ -100,8 +101,8 @@ function NarrowDown({ facets }: { facets: Facet[] }) {
     <PeopleSearch
       kind={kind}
       label={label}
-      headingLevel={3}
-      className="mt-5"
+      // .panel h2 would switch these to the title face
+      className="mt-5 [&_h2]:font-sans"
       hrefFor={(n) => toggled(facets, kind, n)}
       isSelected={(n) => hasValue(facets, kind, n)}
     />
@@ -114,7 +115,7 @@ function NarrowDown({ facets }: { facets: Facet[] }) {
         kind, choose whether a film must match all of them (Romance and Comedy) or any of them
         (Drama or Thriller).
       </p>
-      <h3 className="m-0 mt-4 text-lg font-bold">Genre</h3>
+      <h2 className="m-0 mt-4 font-sans text-lg font-bold">Genre</h2>
       <div className="chips mt-2">
         {lists.data?.genres.map((g) => (
           <Link
@@ -127,7 +128,7 @@ function NarrowDown({ facets }: { facets: Facet[] }) {
           </Link>
         ))}
       </div>
-      <h3 className="m-0 mt-5 text-lg font-bold">Decade</h3>
+      <h2 className="m-0 mt-5 font-sans text-lg font-bold">Decade</h2>
       <div className="chips mt-2">
         {lists.data?.decades.map((d) => (
           <Link

@@ -49,7 +49,7 @@ open a new one. On Windows PowerShell use `gcloud.cmd` if scripts are blocked.
 | Requests | API calls from the site. Health pings (the uptime check and the keep-warm ping) are left out |
 | Server errors | Responses in the 500s, and their share of requests. Should be 0 or close to it |
 | Slowest day, /recommend p95 | The slowest 5% of recommendation requests on the worst day. About 0.5-0.9 s is normal; a cold start adds a few seconds on the first request |
-| Imports | Letterboxd imports (by username or by export) and the share where the person left "keep my ratings" ticked |
+| Imports | Letterboxd imports (by username or by export) and the share where the person ticked "keep a copy of my ratings" |
 | Group lists | Recommendation requests for two or more people (Together) |
 | Browse lists | Recommendation requests that used a genre, theme, director, actor or decade filter |
 

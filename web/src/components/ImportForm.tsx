@@ -1,8 +1,15 @@
 import { useRef, useState, type DragEvent, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
 import { combineExport, readExportFiles } from '../lib/export'
-import { fromFeed, fromMatch, mergeMissing, type ImportOutcome } from '../lib/importing'
+import {
+  fromFeed,
+  fromMatch,
+  mergeMissing,
+  replaceStoredCopy,
+  returnPath,
+  type ImportOutcome,
+} from '../lib/importing'
 import { useProfile, type Profile } from '../lib/profile'
 import type { Film } from '../lib/types'
 
@@ -15,11 +22,12 @@ import type { Film } from '../lib/types'
 export function ImportForm({ mode = 'replace' }: { mode?: 'replace' | 'add' }) {
   const { profile, setProfile } = useProfile()
   const navigate = useNavigate()
+  const { state } = useLocation()
   const fileInput = useRef<HTMLInputElement>(null)
   const [files, setFiles] = useState<File[]>([])
   const [username, setUsername] = useState('')
-  // On by default; the person can untick it. What is kept is anonymous (see the consent call below).
-  const [keep, setKeep] = useState(true)
+  // Opt-in: a pre-ticked box is not consent. What is kept is anonymous (see the consent call below).
+  const [keep, setKeep] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
@@ -70,16 +78,18 @@ export function ImportForm({ mode = 'replace' }: { mode?: 'replace' | 'add' }) {
         adding && profile ? mergeMissing(profile.missing ?? [], outcome.missing) : outcome.missing
       const notYet = new Set(missing.filter((m) => m.tmdb_id != null).map((m) => m.tmdb_id))
 
-      let consentedAt = adding ? profile?.consentedAt : undefined
-      let deletionToken = adding ? profile?.deletionToken : undefined
+      // carried over even when nothing new is stored: the token is the only way to delete a copy
+      let consentedAt = profile?.consentedAt
+      let deletionToken = profile?.deletionToken
       if (keep) {
-        const stored = await api.consent({
-          source: source === 'export' ? 'letterboxd-export' : 'letterboxd-username',
-          // never the Letterboxd username: ratings are kept anonymously, so nothing links them back
-          films: merged,
-        })
+        deletionToken = await replaceStoredCopy(deletionToken, api.deleteData, () =>
+          api.consent({
+            source: source === 'export' ? 'letterboxd-export' : 'letterboxd-username',
+            // never the Letterboxd username: ratings are kept anonymously
+            films: merged,
+          }),
+        )
         consentedAt = new Date().toISOString()
-        deletionToken = stored.token
       }
 
       setProfile({
@@ -95,7 +105,7 @@ export function ImportForm({ mode = 'replace' }: { mode?: 'replace' | 'add' }) {
         notForMe: adding && profile ? profile.notForMe : [],
         missing,
       })
-      navigate('/for-you')
+      navigate(returnPath(state) ?? '/for-you')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'That import failed. Try again.')
     } finally {
@@ -199,8 +209,8 @@ export function ImportForm({ mode = 'replace' }: { mode?: 'replace' | 'add' }) {
           htmlFor="lb-keep"
           className="text-[0.9375rem] leading-[1.45] lg:text-[1.0625rem] lg:leading-[1.5]"
         >
-          Keep my ratings, anonymously, to help improve PlotPoints. You can untick this, or delete
-          them any time from the Privacy page.
+          Keep a copy of my ratings, anonymously, to help improve PlotPoints. You can delete it any
+          time from the Privacy page.
         </label>
       </div>
 

@@ -91,8 +91,9 @@ for it to load), and `<main>` shows no focus ring. A skip link comes first in th
 phones the top bar shows four tabs and a "More" menu.
 
 **Where data lives.** The profile (`pp-profile`) and any group members (`pp-group`) stay in the
-browser. The consent box on import is ticked by default and sends only film ids and ratings,
-anonymously (see [roadmap](roadmap.md) for the GDPR caveat).
+browser; films are sent to the API to be matched and ranked. The consent box on import is opt-in
+(unticked); ticking it stores film ids, ratings and rewatch flags anonymously, replacing any earlier
+copy. Separately, every import saves the TMDB ids of films the catalog lacks.
 
 ## Configuration
 

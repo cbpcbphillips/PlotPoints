@@ -150,7 +150,7 @@ it's a plaintext copy of a live secret.
 
 ## 5b. AWS — the API's inbox user (put-only) and the uploader's purge permission
 
-Needed before the hosted app takes consented imports (the consent box is on by default). Policy
+Needed before the hosted app takes consented imports (anyone can tick the consent box). Policy
 files are in [`iam/`](iam/): replace `BUCKET` with your bucket name when you paste them.
 
 **1. Update the uploader policy** (IAM → Policies → `plotpoints-uploader-policy` → Edit → JSON →

@@ -287,10 +287,10 @@ Carson can supply (see "Road to deploy").
   top 5% of their own ranking, widening to 10, 20 and 30% only when a turn finds nothing; one film
   per series; the thinnest history goes first. The SQL scorer (`just recommend`) still uses
   least-misery.
-- **Consent is on by default and anonymous.** The "keep my ratings" box on import is pre-ticked,
-  and what is kept is only a TMDB id, rating and rewatch flag per film: no Letterboxd username is
-  sent. A pre-ticked box is not valid consent under the GDPR (the EU court's 2019 Planet49 ruling),
-  so **revisit before any EU-facing or public launch.** This is not legal advice.
+- **Consent is opt-in and anonymous.** The "keep my ratings" box on import starts unticked, and
+  what is kept is only a TMDB id, rating and rewatch flag per film: no Letterboxd username is sent.
+  (It was pre-ticked at first, which is not valid consent under the GDPR; changed before any public
+  launch.) Adding history with the box ticked replaces the earlier copy. This is not legal advice.
 
 **Evidence for group picks** (`data/reports/group_validate.py`, `group_rotation_eval.py`; local,
 they read other people's exports). Four real histories, only one of them large (301 films matched;
@@ -334,7 +334,7 @@ licence. Nothing in step 1 is commercial (no ads, nothing sold), so TMDB's free 
 Done in code (2026-11-20): ads off by default (`VITE_ADS`), TMDB credit and JustWatch note in the
 footer and on About, an optional TMDB logo slot (`web/public/tmdb.svg`), an optional "Send feedback"
 link (`VITE_FEEDBACK_URL`), link-preview tags, a phone navigation with a "More" menu, a "Waking up
-the server" message, consent on by default and anonymous, a Privacy "Visit counts" paragraph that
+the server" message, consent (then on by default, since made opt-in), a Privacy "Visit counts" paragraph that
 appears with `VITE_ANALYTICS=true`, `just test-inbox` to prove the AWS key's permissions, and the
 IAM policy files in `docs/iam/`.
 Also done (2026-11-20, second pass): cache headers on the public GETs, per-caller rate limits with
@@ -443,7 +443,7 @@ Gates, in order:
    networks want traffic first (Mediavine's commonly quoted bar is 50k sessions a month; check
    with the networks). Requirements to carry into any contract: no autoplay audio or video,
    nothing moving for more than 5 seconds without a pause (WCAG 2.2.2), no focus traps.
-4. **Consent and privacy review** for EU visitors: opt-in consent instead of a pre-ticked box, and a
+4. **Consent and privacy review** for EU visitors: the import box is already opt-in; still needed is a
    consent banner for ad cookies.
 5. **Alternatives if the licence is unaffordable:** stay non-commercial (donations only), or swap
    the metadata and image source.

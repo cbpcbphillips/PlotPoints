@@ -156,6 +156,13 @@ html {
   scroll-padding-top: calc(var(--rail-top) + 8px);
 }
 
+/* Preflight's 80% turns 13px chip and card text into 10.4px. */
+@layer base {
+  small {
+    font-size: max(80%, 0.75rem);
+  }
+}
+
 /* Skip link: first thing in the tab order, visible only while focused (WCAG 2.4.1). */
 .skip {
   position: absolute;
@@ -257,6 +264,7 @@ body::before {
     position: sticky;
     top: 0;
     z-index: 20;
+    container-type: inline-size;
   }
   .top::before {
     content: '';
@@ -275,10 +283,11 @@ body::before {
   .bar {
     display: flex;
     align-items: center;
-    gap: 16px;
-    height: 60px;
+    gap: 4px 16px;
+    min-height: 60px;
   }
   .brand {
+    padding: 2px 0; /* a 24px tap height (WCAG 2.5.8) */
     font: 700 1.1875rem var(--font-sans);
     color: var(--text);
     text-decoration: none;
@@ -292,6 +301,7 @@ body::before {
     text-decoration: none;
     font-size: 0.875rem;
     padding: 6px 10px;
+    white-space: nowrap;
     border-radius: 8px;
   }
   .navlink:hover {
@@ -589,6 +599,7 @@ body::before {
     color: var(--accent);
   }
   .row {
+    position: relative; /* or .sr-only text inside the cards widens the whole page */
     display: flex;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
@@ -684,9 +695,21 @@ body::before {
   .navlinks-narrow {
     display: none;
   }
+  /* Large text on a smaller window: wrap rather than push items off screen. A container query,
+     because rem here follows the Text size setting and in a media query it does not. */
+  @container (max-width: 46.5rem) {
+    .navlinks-wide .navlink {
+      padding-inline: 5px; /* a 768px tablet fits everything on one row */
+    }
+  }
+  @container (max-width: 42rem) {
+    .bar,
+    .navlinks-wide {
+      flex-wrap: wrap;
+    }
+  }
   @media (max-width: 720px) {
     .bar {
-      height: auto;
       flex-wrap: wrap;
       gap: 4px 12px;
       padding: 8px 0;
@@ -694,7 +717,6 @@ body::before {
     .navlinks {
       order: 3;
       width: 100%;
-      overflow-x: auto;
       white-space: nowrap;
     }
     .navlinks-wide {
@@ -702,8 +724,8 @@ body::before {
     }
     .navlinks-narrow {
       display: flex;
+      flex-wrap: wrap;
       gap: 0;
-      overflow: visible;
     }
     .navlinks-narrow .navlink {
       padding: 6px 5px;

@@ -77,11 +77,14 @@ the data. The API holds a person's films only for the length of a request.
 ## Privacy, security and accessibility
 
 - **No accounts.** Films live in the visitor's browser and travel with each request. A Letterboxd
-  export is parsed in the browser; only (TMDB id, rating, rewatch) rows ever leave it.
+  export is parsed in the browser and the file is never uploaded. To match it, each film's title,
+  year, rating and rewatch flag are sent to the API, which looks up unmatched titles on TMDB (title
+  and year only). The API saves the TMDB ids of films the catalog lacks, with no rating, name or
+  username; ratings are stored only if the visitor ticks the consent box.
 - **Anonymous by design.** The API log holds the route template, status and time, plus a few
   count-only events with sizes as ranges ("15-49 films"). It never records titles, ids, ratings,
   usernames, tokens or addresses, so it cannot say who did anything.
-- **Optional, deletable consent.** Imports kept to improve the catalog go to an S3 inbox through a
+- **Opt-in, deletable consent.** Imports kept to improve the catalog go to an S3 inbox through a
   **put-only** IAM key (it cannot read, list or delete). Deletion is by a one-time token kept only in
   the person's browser; only its SHA-256 is stored. The batch pipeline lands, deletes and purges.
 - **Hardened edge.** A Content-Security-Policy and framing, permissions and HSTS headers on the

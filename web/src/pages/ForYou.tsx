@@ -1,9 +1,10 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { Backdrop } from '../components/Backdrop'
 import { FilmCard } from '../components/FilmCard'
 import { FilmLink, PosterLink } from '../components/FilmLink'
+import { NeedProfile } from '../components/NeedProfile'
 import { Poster } from '../components/Poster'
 import { Ad, Shell } from '../components/Shell'
 import { Gauge, Sig, Stars } from '../components/Signals'
@@ -277,7 +278,7 @@ function EnjoyedCard({ e }: { e: Enjoyed }) {
 
 export function ForYou() {
   const { profile, markNotForMe } = useProfile()
-  if (!profile) return <Navigate to="/" replace />
+  if (!profile) return <NeedProfile />
   return <ForYouFor profile={profile} onNope={markNotForMe} />
 }
 

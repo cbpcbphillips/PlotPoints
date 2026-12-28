@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link, Navigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
+import { NeedProfile } from '../components/NeedProfile'
 import { PeopleSearch } from '../components/PeopleSearch'
 import { Ad, Shell } from '../components/Shell'
 import { PageTitle } from '../components/States'
@@ -11,7 +12,7 @@ import { useProfile } from '../lib/profile'
 export function Browse() {
   const { profile } = useProfile()
   const facets = useQuery({ queryKey: ['facets'], queryFn: api.facets, staleTime: Infinity })
-  if (!profile) return <Navigate to="/" replace />
+  if (!profile) return <NeedProfile />
   return (
     <Shell title="Browse">
       <PageTitle title="Browse">

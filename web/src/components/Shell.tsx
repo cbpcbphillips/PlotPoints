@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { ADS_ON, FEEDBACK_URL } from '../lib/env'
 import { resolvedTheme, toggleTheme, useSettings } from '../lib/settings'
@@ -68,8 +68,22 @@ function ThemeButton() {
  * across the whole window by `.top::before` (see index.css).
  */
 function TopBar({ nav }: { nav: boolean }) {
+  const header = useRef<HTMLElement>(null)
+  // The bar wraps at narrow widths and large text, so keep focused elements clear of its real height.
+  useEffect(() => {
+    if (typeof ResizeObserver === 'undefined') return
+    const root = document.documentElement
+    const watch = new ResizeObserver(() => {
+      const height = header.current!.getBoundingClientRect().height
+      // a bar this tall would cover too much of the screen if it stayed stuck to the top
+      header.current!.style.position = height > window.innerHeight / 4 ? 'relative' : ''
+      root.style.scrollPaddingTop = `max(calc(var(--rail-top) + 8px), ${height + 8}px)`
+    })
+    watch.observe(header.current!)
+    return () => watch.disconnect()
+  }, [])
   return (
-    <header className="top">
+    <header ref={header} className="top">
       <div className="bar">
         <Link to="/" className="brand">
           Plot<b>Points</b>
@@ -109,7 +123,7 @@ export function TmdbMark({ className = 'h-3.5 w-auto' }: { className?: string })
 
 function Footer() {
   return (
-    <footer className="mt-10 flex flex-wrap justify-center gap-x-5 gap-y-1.5 border-t border-line pt-[22px] text-sm text-muted sm:mt-14 sm:gap-x-6 lg:mt-16 lg:gap-x-7 lg:pt-7 lg:text-[0.9375rem]">
+    <footer className="[&>a]:-my-0.5 [&>a]:py-0.5 mt-10 flex flex-wrap justify-center gap-x-5 gap-y-1.5 border-t border-line pt-[22px] text-sm text-muted sm:mt-14 sm:gap-x-6 lg:mt-16 lg:gap-x-7 lg:pt-7 lg:text-[0.9375rem]">
       <Link to="/about">About and credits</Link>
       <Link to="/settings">Display settings</Link>
       <Link to="/privacy">Privacy</Link>

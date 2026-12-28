@@ -1,7 +1,7 @@
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Navigate } from 'react-router-dom'
 import { FilmLink, PosterLink } from '../components/FilmLink'
+import { NeedProfile } from '../components/NeedProfile'
 import { Poster } from '../components/Poster'
 import { Ad, Shell } from '../components/Shell'
 import { Gauge, Sig } from '../components/Signals'
@@ -57,7 +57,7 @@ export function mergePicks(chosen: string[], lists: (Result[] | undefined)[]): P
 
 export function Streaming() {
   const { profile } = useProfile()
-  if (!profile) return <Navigate to="/" replace />
+  if (!profile) return <NeedProfile />
   return <StreamingFor profile={profile} />
 }
 

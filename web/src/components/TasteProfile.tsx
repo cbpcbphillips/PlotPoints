@@ -35,7 +35,7 @@ function Row({ k, v }: { k: string; v: string }) {
 }
 
 const REASON: Record<MissingFilm['reason'], string> = {
-  not_in_catalog: 'Not in the catalog yet. Added on the next update',
+  not_in_catalog: 'Not in the catalog yet. It may be added in a later update',
   tv: 'TV series',
   not_found: 'Not found on TMDB',
 }

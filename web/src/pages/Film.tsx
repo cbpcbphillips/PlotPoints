@@ -251,7 +251,7 @@ export function Film() {
       <div className="pt-6">
         {notFound && (
           <div className="mx-auto max-w-xl py-20 text-center">
-            <p className="m-0 text-xl">We don't have that film in the catalog.</p>
+            <h1 className="m-0 text-xl">We don't have that film in the catalog.</h1>
             <p className="text-muted">
               <Link to="/">Back to PlotPoints</Link>
             </p>
