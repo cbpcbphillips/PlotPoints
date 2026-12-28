@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { Link } from 'react-router-dom'
 import type { Result } from '../lib/types'
 
 /** Letterboxd half-star rating as filled stars, a half glyph, and dimmed empties. */
@@ -18,69 +18,51 @@ export function Stars({ rating }: { rating: number }) {
   )
 }
 
-/** The ranking score, shown as a plain number. It is not a percentage and has no ring. */
-export function Gauge({ score }: { score: number }) {
-  return (
-    <div className="gauge">
-      <b>{score.toFixed(1)}</b>
-      <small>score</small>
-    </div>
-  )
-}
-
-/** Match percent, novelty and TMDB rating, each with its colour dot. */
-export function Sig({ r }: { r: Result }) {
-  return (
-    <div className="sig" aria-label="Signals">
-      <span className="s1">
-        Match <b>{r.match}%</b>
-      </span>
-      {r.novelty != null && (
-        <span className="s2">
-          Novelty <b>{r.novelty}</b>
-        </span>
-      )}
-      {r.tmdb_rating != null && (
-        <span className="s3">
-          TMDB <b>{r.tmdb_rating.toFixed(1)}</b>
-        </span>
-      )}
-    </div>
-  )
-}
-
-// Each signal has its own shape as well as its colour, so they can be told apart without colour
-// (WCAG 1.4.1): match is a circle, novelty a diamond, the TMDB rating a square.
-const SHAPE: Record<string, CSSProperties> = {
-  coral: { borderRadius: '50%' },
-  mint: { borderRadius: 1, transform: 'rotate(45deg) scale(0.85)' },
-  sky: { borderRadius: 1 },
-}
-
-const dot = (color: string, strength: number): CSSProperties => ({
-  background: `var(--${color})`,
-  opacity: 0.25 + Math.min(Math.max(strength, 0), 1) * 0.75,
-  ...SHAPE[color],
-})
-
-/** The three signal values under a card, each dot's opacity showing how strong it is. */
-export function SignalRow({ r }: { r: Result }) {
-  const items: [string, string, string, number][] = [
-    ['coral', 'Match', `${r.match}%`, r.match / 100],
+/** The numbers behind one pick, closed until asked for. */
+export function ScoreDetails({ r }: { r: Result }) {
+  const because = r.members[0]?.because ?? []
+  const rows: [string, string, string][] = [
+    [
+      'Score',
+      r.score.toFixed(1),
+      'What the list is ordered by; it is not a percentage, and the best picks sit around 2 to 4.',
+    ],
+    ['Match', `${r.match}%`, 'Average similarity to the films that explain this pick.'],
   ]
-  if (r.novelty != null) items.push(['mint', 'Novelty', String(r.novelty), r.novelty / 100])
+  if (r.novelty != null) {
+    rows.push([
+      'Novelty',
+      String(r.novelty),
+      '100 minus the similarity to the closest of those films, so higher is further from them.',
+    ])
+  }
   if (r.tmdb_rating != null) {
-    items.push(['sky', 'TMDB rating', r.tmdb_rating.toFixed(1), r.tmdb_rating / 10])
+    rows.push(['TMDB rating', r.tmdb_rating.toFixed(1), 'The public rating on TMDB, out of 10.'])
   }
   return (
-    <div className="dv">
-      {items.map(([color, name, text, strength]) => (
-        <span key={color} title={name}>
-          <i style={dot(color, strength)} aria-hidden="true" />
-          <span className="sr-only">{name} </span>
-          {text}
-        </span>
-      ))}
-    </div>
+    <details className="scored">
+      <summary>How this was scored</summary>
+      <dl>
+        {rows.map(([name, value, what]) => (
+          <div key={name}>
+            <dt>
+              {name} <b>{value}</b>
+            </dt>
+            <dd>{what}</dd>
+          </div>
+        ))}
+        {because.map((b) => (
+          <div key={b.tmdb_id}>
+            <dt>
+              {b.title} <b>{b.match}%</b>
+            </dt>
+            <dd>How similar this film is to it.</dd>
+          </div>
+        ))}
+      </dl>
+      <p>
+        <Link to="/about">More about these numbers</Link>
+      </p>
+    </details>
   )
 }

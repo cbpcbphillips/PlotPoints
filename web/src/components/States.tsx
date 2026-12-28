@@ -10,7 +10,7 @@ export function Loading({ what = 'your list' }: { what?: string }) {
     return () => window.clearTimeout(t)
   }, [])
   return (
-    <div role="status" className="py-24 text-center text-lg text-muted">
+    <div role="status" className="py-24 text-center text-base text-muted">
       Finding {what}…
       {slow && (
         <p className="m-0 mt-3 text-base">
@@ -30,7 +30,7 @@ export function ErrorNote({ error, retry }: { error: unknown; retry?: () => void
         <button
           type="button"
           onClick={retry}
-          className="press mt-6 cursor-pointer rounded-xl border-0 bg-surface2 px-8 py-3 text-lg font-bold text-ink"
+          className="btn secondary lg mt-6"
         >
           Try again
         </button>

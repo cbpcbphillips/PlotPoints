@@ -26,13 +26,14 @@ function Choice<T extends string | number | boolean>({
 }) {
   return (
     <fieldset className="panel m-0 mt-4 min-w-0">
-      <legend className="px-1 text-lg font-bold">{legend}</legend>
-      {hint && <p className="m-0 mb-3 max-w-[62ch] text-sm text-muted">{hint}</p>}
-      <div className="flex flex-wrap gap-3">
+      {/* floated so the heading sits inside the panel instead of on its border */}
+      <legend className="float-left mb-2 w-full font-title text-xl font-semibold">{legend}</legend>
+      {hint && <p className="clear-both m-0 mb-3 max-w-[62ch] text-sm text-muted">{hint}</p>}
+      <div className="clear-both flex flex-wrap gap-3">
         {options.map((o) => (
           <label
             key={String(o.value)}
-            className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border-2 px-4 py-2 font-semibold ${
+            className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border-2 px-4 py-2 font-semibold ${
               o.value === value ? 'border-accent bg-surface2' : 'border-line-strong'
             }`}
           >
@@ -41,7 +42,7 @@ function Choice<T extends string | number | boolean>({
               name={name}
               checked={o.value === value}
               onChange={() => onChange(o.value)}
-              className="size-5 accent-[var(--accent)]"
+              className="size-6 accent-[var(--accent)]"
             />
             {o.label}
           </label>
@@ -54,15 +55,15 @@ function Choice<T extends string | number | boolean>({
 function Preview(): ReactNode {
   return (
     <section className="panel mt-4" aria-labelledby="preview">
-      <h2 id="preview" className="m-0 mb-2 text-lg font-bold">
+      <h2 id="preview" className="mb-2">
         Preview
       </h2>
       <p className="m-0 max-w-[62ch]">
         This is how text looks with your choices. Films you have not seen are ranked by how close
-        they sit to the ones you rated highly, and the reasons are listed beside each pick.
+        they sit to the ones you rated highly, and each pick says why it is there.
       </p>
       <p className="m-0 mt-2 text-sm text-muted">
-        Smaller, quieter text such as match percentages and release years looks like this.
+        Smaller, quieter text such as release years looks like this.
       </p>
     </section>
   )
@@ -115,7 +116,7 @@ export function Settings() {
       <Choice
         name="reading"
         legend="Dyslexia-friendly reading"
-        hint="Switches to Atkinson Hyperlegible, a typeface designed for legibility, with extra spacing between letters, words and lines, and no all-capital labels."
+        hint="Switches to Atkinson Hyperlegible, a typeface designed for legibility, with extra spacing between letters, words and lines."
         value={s.dyslexia}
         options={[
           { value: false, label: 'Off' },

@@ -14,7 +14,8 @@ export function PeopleSearch({
   hrefFor,
   isSelected,
   headingLevel = 2,
-  className = 'panel mt-4',
+  className = '',
+  idleCount = 18,
 }: {
   kind: 'director' | 'actor' | 'keyword'
   label: string
@@ -22,6 +23,8 @@ export function PeopleSearch({
   isSelected?: (name: string) => boolean
   headingLevel?: 2 | 3
   className?: string
+  /** How many names show before anything is typed. */
+  idleCount?: number
 }) {
   const [text, setText] = useState('')
   const [q, setQ] = useState('')
@@ -30,11 +33,13 @@ export function PeopleSearch({
     return () => window.clearTimeout(t)
   }, [text])
   const names = useQuery({
-    queryKey: ['names', kind, q],
-    queryFn: async () =>
-      kind === 'keyword'
-        ? (await api.keywords(q, 18)).keywords
-        : (await api.people(kind, q, 18)).people,
+    queryKey: ['names', kind, q, idleCount],
+    queryFn: async () => {
+      const limit = q ? 18 : idleCount
+      return kind === 'keyword'
+        ? (await api.keywords(q, limit)).keywords
+        : (await api.people(kind, q, limit)).people
+    },
     staleTime: 5 * 60_000,
     placeholderData: (prev) => prev,
   })
@@ -44,11 +49,11 @@ export function PeopleSearch({
   const idle = kind === 'keyword' ? 'Most common themes' : 'Most films in the catalog'
   return (
     <section aria-labelledby={`${id}-h`} className={className}>
-      <Heading id={`${id}-h`} className="m-0 text-lg font-bold">
+      <Heading id={`${id}-h`} className="m-0 font-title text-xl font-bold">
         {label}
       </Heading>
-      <label htmlFor={id} className="mt-2 block text-sm text-muted">
-        Search by name
+      <label htmlFor={id} className="sr-only">
+        {label}: search by name
       </label>
       <input
         id={id}
@@ -57,7 +62,8 @@ export function PeopleSearch({
         onChange={(e) => setText(e.target.value)}
         autoComplete="off"
         spellCheck={false}
-        className="mt-1 min-h-11 w-full max-w-md rounded-[10px] border-[1.5px] border-field bg-bg px-4 text-base text-ink"
+        placeholder="Search by name"
+        className="mt-2 min-h-11 w-full min-w-0 max-w-md rounded-lg border-[1.5px] border-field bg-bg px-4 text-base text-ink"
       />
       <p className="m-0 mt-3 text-sm text-muted" role="status">
         {q ? `Matches for "${q}"` : idle}
@@ -71,7 +77,7 @@ export function PeopleSearch({
             className={`chip${isSelected?.(p.name) ? ' sel' : ''}`}
             aria-current={isSelected?.(p.name) ? 'true' : undefined}
           >
-            {p.name} <small className="text-muted">{p.count}</small>
+            {p.name}
           </Link>
         ))}
         {names.data && names.data.length === 0 && <span className="text-muted">{none}</span>}

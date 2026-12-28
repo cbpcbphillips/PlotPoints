@@ -96,26 +96,25 @@ function ActiveFilters({ facets }: { facets: Facet[] }) {
 /** Toggle more genres or decades, or search for themes, directors and actors, to change the list. */
 function NarrowDown({ facets }: { facets: Facet[] }) {
   const lists = useQuery({ queryKey: ['facets'], queryFn: api.facets, staleTime: Infinity })
-  const open = facets.reduce((n, f) => n + f.values.length, 0) < 3
   const search = (kind: 'keyword' | 'director' | 'actor', label: string) => (
     <PeopleSearch
       kind={kind}
       label={label}
-      // .panel h2 would switch these to the title face
-      className="mt-5 [&_h2]:font-sans"
+      className="mt-6"
+      headingLevel={3}
       hrefFor={(n) => toggled(facets, kind, n)}
       isSelected={(n) => hasValue(facets, kind, n)}
     />
   )
   return (
-    <details className="panel mt-4" open={open}>
-      <summary className="cursor-pointer text-lg font-bold">Change the filters</summary>
+    <details className="panel mt-4 py-3">
+      <summary className="cursor-pointer text-base font-bold">Change the filters</summary>
       <p className="m-0 mt-2 max-w-[62ch] text-sm text-muted">
         Pick more than one genre, decade, theme, director or actor. With two or more of the same
         kind, choose whether a film must match all of them (Romance and Comedy) or any of them
         (Drama or Thriller).
       </p>
-      <h2 className="m-0 mt-4 font-sans text-lg font-bold">Genre</h2>
+      <h2 className="mt-4">Genre</h2>
       <div className="chips mt-2">
         {lists.data?.genres.map((g) => (
           <Link
@@ -128,7 +127,7 @@ function NarrowDown({ facets }: { facets: Facet[] }) {
           </Link>
         ))}
       </div>
-      <h2 className="m-0 mt-5 font-sans text-lg font-bold">Decade</h2>
+      <h2 className="mt-6">Decade</h2>
       <div className="chips mt-2">
         {lists.data?.decades.map((d) => (
           <Link
@@ -158,7 +157,7 @@ function FacetResults({ profile, facets }: { profile: Profile; facets: Facet[] }
 
   return (
     <Shell title={`${name} · Browse`}>
-      <p className="m-0 pt-6 text-sm">
+      <p className="m-0 pt-4 text-sm">
         <Link to="/browse">Browse</Link> / {named.map((f) => KIND_LABEL[f.kind]).join(' + ')}
       </p>
       <PageTitle title={name}>
@@ -188,7 +187,7 @@ function FacetResults({ profile, facets }: { profile: Profile; facets: Facet[] }
       {results.length > 0 && (
         <div className="fgrid mt-4">
           {results.map((r) => (
-            <FilmCard key={r.media_key} r={r} rankLabel="in this list" />
+            <FilmCard key={r.media_key} r={r} />
           ))}
         </div>
       )}

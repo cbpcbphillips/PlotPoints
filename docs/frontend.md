@@ -74,13 +74,13 @@ Other frontend commands:
 
 | Route | What it is |
 |---|---|
-| `/` | First visit: import a Letterboxd export or username. Returning visitors go to `/for-you` |
-| `/for-you` | Top pick and why, the comfort-zone pick, the films shaping your picks, other recommendations, branch out |
+| `/` | First visit: import by username or export, one real example, and "See an example list". Returning visitors go to `/for-you` |
+| `/for-you` | Top pick with its reason and where to watch (numbers under "How this was scored"), more picks, branch out, the comfort-zone pick, the films shaping your picks |
 | `/browse`, `/browse/:kind/:value` | Genre, theme (keyword), director, actor, decade. More values and kinds in the query string, e.g. `/browse/genre/Romance?genre=Comedy&genre_mode=any&era=1990`; all-of is the default, `*_mode=any` means either |
 | `/together` | Watch together: add people, then a list built by taking turns |
 | `/franchises`, `/streaming` | Series shelves, best matches on your streaming services |
 | `/film/:tmdbId` | Film details, themes, cast, closest films you rated, similar films |
-| `/import`, `/settings`, `/about`, `/privacy` | Profile and history, display settings, credits, data and deletion |
+| `/import`, `/settings`, `/about`, `/privacy` | "Your history" (taste profile, add more, delete, switch user), display settings, credits, data and deletion |
 
 **Settings** (`/settings`, stored in `pp-settings`, applied as attributes on `<html>` by
 `lib/settings.ts` and again before first paint by the script in `index.html`): `data-theme`,
@@ -88,7 +88,13 @@ Other frontend commands:
 
 **Navigation and focus.** On a route change focus moves to the page heading (the app waits briefly
 for it to load), and `<main>` shows no focus ring. A skip link comes first in the tab order. On
-phones the top bar shows four tabs and a "More" menu.
+phones the top bar shows four tabs and a "More" menu (Franchises, Your history, Settings). On wider
+screens "Your history" and "Settings" sit apart from the five ways to find films.
+
+**Example list.** `lib/example.ts` is a made-up history loaded as a profile flagged `example: true`.
+It lives in memory only: `write()` in `lib/profile.tsx` never stores it (or its recommendations),
+importing replaces it, and a reload returns to the landing page. The example shown on the landing
+page is hardcoded in `pages/Import.tsx`; redo it if the list changes.
 
 **Where data lives.** The profile (`pp-profile`) and any group members (`pp-group`) stay in the
 browser; films are sent to the API to be matched and ranked. The consent box on import is opt-in

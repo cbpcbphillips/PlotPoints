@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
-import { clearSavedList } from './savedLists'
+import { clearSavedList, holdSaving } from './savedLists'
 import type { Film, MissingFilm } from './types'
 
 /**
@@ -23,6 +23,8 @@ export interface Profile {
   notForMe: number[]
   /** films the profile cannot use yet (not in the catalog, TV, not found), for the History page */
   missing?: MissingFilm[]
+  /** The built-in example history: in memory only, gone on reload. */
+  example?: boolean
 }
 
 const KEY = 'pp-profile'
@@ -36,7 +38,10 @@ function read(): Profile | null {
   }
 }
 
-function write(p: Profile | null) {
+/** The only way a profile reaches storage, so the example rule lives here. */
+export function write(p: Profile | null) {
+  holdSaving(p?.example === true) // its recommendations are not to be saved either
+  if (p?.example) return
   try {
     if (p) localStorage.setItem(KEY, JSON.stringify(p))
     else {

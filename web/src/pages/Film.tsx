@@ -111,8 +111,8 @@ function Header({ f }: { f: FilmDetail }) {
         <div className="pwrap">
           <Poster id={f.tmdb_id} title={f.title} path={f.poster_path} />
         </div>
-        <div className="txt">
-          <p className="eyebrow m-0">{f.franchise ?? 'Film'}</p>
+        <div className="head">
+          {f.franchise && <p className="eyebrow m-0">{f.franchise}</p>}
           <h1 id="film-title">{f.title}</h1>
           {f.original_title && <p className="m-0 text-muted">{f.original_title}</p>}
           <p className="meta m-0">
@@ -129,20 +129,13 @@ function Header({ f }: { f: FilmDetail }) {
             {runtimeLabel(f.runtime) && <span>{runtimeLabel(f.runtime)}</span>}
             {f.tmdb_rating != null && <span>TMDB {f.tmdb_rating.toFixed(1)}</span>}
           </p>
+        </div>
+        <div className="txt">
           {f.genres.length > 0 && (
-            <div className="chips mt-3">
+            <div className="chips">
               {f.genres.map((g) => (
                 <Link key={g} to={browsePath('genre', g)} className="chip">
                   {g}
-                </Link>
-              ))}
-            </div>
-          )}
-          {f.keywords?.length > 0 && (
-            <div className="chips mt-2" aria-label="Themes">
-              {f.keywords.map((k) => (
-                <Link key={k} to={browsePath('keyword', k)} className="chip">
-                  {k}
                 </Link>
               ))}
             </div>
@@ -151,7 +144,7 @@ function Header({ f }: { f: FilmDetail }) {
           {f.overview && <p className="mt-3 max-w-[62ch]">{f.overview}</p>}
           {f.directors.length > 0 && (
             <p className="m-0 mt-3">
-              <span className="label">Directed by </span>
+              <span className="text-muted">Directed by </span>
               {f.directors.map((d, i) => (
                 <span key={d}>
                   {i > 0 && ', '}
@@ -162,7 +155,7 @@ function Header({ f }: { f: FilmDetail }) {
           )}
           <div className="chips mt-4">
             <a
-              className="btn primary"
+              className="btn primary lg"
               href={tmdbWatchUrl(f.tmdb_id)}
               target="_blank"
               rel="noreferrer"
@@ -170,7 +163,7 @@ function Header({ f }: { f: FilmDetail }) {
               Where to watch
             </a>
             <a
-              className="btn secondary"
+              className="btn secondary lg"
               href={`https://www.themoviedb.org/movie/${f.tmdb_id}`}
               target="_blank"
               rel="noreferrer"
@@ -178,21 +171,22 @@ function Header({ f }: { f: FilmDetail }) {
               TMDB
             </a>
           </div>
-          <p className="avail">
-            <span className="label">Streaming (US)</span>
-            {f.providers.length > 0 ? (
-              f.providers.slice(0, 6).map((p) => (
-                <span key={p} className="chip">
-                  {p}
-                </span>
-              ))
-            ) : (
-              <span>Not on a subscription service we know of</span>
-            )}
-            <span>
-              {f.providers_as_of ? `as of ${prettyDate(f.providers_as_of)} · ` : ''}via JustWatch
-            </span>
+          <p className="m-0 mt-3 text-sm text-muted">
+            Streaming (US):{' '}
+            {f.providers.length > 0
+              ? f.providers.slice(0, 6).join(', ')
+              : 'Not on a subscription service we know of'}
+            {f.providers_as_of ? ` · as of ${prettyDate(f.providers_as_of)}` : ''} · via JustWatch
           </p>
+          {f.keywords?.length > 0 && (
+            <div className="chips mt-6" aria-label="Themes">
+              {f.keywords.map((k) => (
+                <Link key={k} to={browsePath('keyword', k)} className="chip">
+                  {k}
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </section>
@@ -225,7 +219,7 @@ function Similar({ id }: { id: number }) {
   return (
     <>
       <h2 className="sec">
-        If you liked this, <em>try</em>
+        If you liked this, try
       </h2>
       <div className="row">
         {q.data.films.map((f) => (
@@ -261,11 +255,13 @@ export function Film() {
         {!notFound && q.isError && <ErrorNote error={q.error} retry={() => q.refetch()} />}
         {q.data && (
           <>
-            <Header f={q.data} />
-            <Ad kind="leaderboard" />
-            <ClosestToYou id={q.data.tmdb_id} />
-            <Ad kind="infeed" />
-            <Cast f={q.data} />
+            <div className="filmstack">
+              <Header f={q.data} />
+              <Ad kind="leaderboard" />
+              <ClosestToYou id={q.data.tmdb_id} />
+              <Ad kind="infeed" />
+              <Cast f={q.data} />
+            </div>
             <Similar id={q.data.tmdb_id} />
           </>
         )}

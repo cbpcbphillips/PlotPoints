@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { FilmLink, PosterLink } from '../components/FilmLink'
 import { NeedProfile } from '../components/NeedProfile'
 import { Poster } from '../components/Poster'
 import { Ad, Shell } from '../components/Shell'
-import { Gauge, Stars } from '../components/Signals'
+import { Stars } from '../components/Signals'
 import { ErrorNote, Loading } from '../components/States'
 import { api } from '../lib/api'
 import { effectiveFilms, useProfile, type Profile } from '../lib/profile'
@@ -20,7 +20,6 @@ interface Entry {
   rating: number | null
   match: number | null
   score: number | null
-  tmdb: number | null
   poster: string | null
   best: boolean
 }
@@ -38,7 +37,6 @@ export function entriesOf(f: FranchiseGroup): Entry[] {
     rating: null,
     match: r.match,
     score: r.score,
-    tmdb: r.tmdb_rating,
     poster: r.poster_path,
     best: i === 0,
   }))
@@ -51,7 +49,6 @@ export function entriesOf(f: FranchiseGroup): Entry[] {
     rating: s.rating,
     match: null,
     score: null,
-    tmdb: s.tmdb_rating,
     poster: s.poster_path,
     best: false,
   }))
@@ -70,22 +67,6 @@ export function sortEntries(list: Entry[], order: Order): Entry[] {
   )
 }
 
-function Tag({ e }: { e: Entry }) {
-  if (e.best) return <span className="ptag best">BEST {e.match}%</span>
-  if (!e.seen) return null
-  return e.rating ? (
-    <span className="ptag rated">
-      <span aria-hidden="true">★</span>
-      <span className="sr-only">Rated </span>
-      {e.rating}
-    </span>
-  ) : (
-    <span className="ptag seen">
-      <span aria-hidden="true">✓</span> SEEN
-    </span>
-  )
-}
-
 function Shelf({ f, show, order }: { f: FranchiseGroup; show: Show; order: Order }) {
   const all = entriesOf(f)
   const years = all.map((e) => e.year).filter((y): y is number => y != null)
@@ -94,6 +75,14 @@ function Shelf({ f, show, order }: { f: FranchiseGroup; show: Show; order: Order
   const shown = sortEntries(all, order).filter(
     (e) => show === 'all' || (show === 'seen') === e.seen,
   )
+  const strip = useRef<HTMLDivElement>(null)
+  // Bring the best match into its own strip. scrollLeft, not scrollIntoView, so the page and the
+  // keyboard focus stay where they are.
+  useEffect(() => {
+    const row = strip.current
+    const card = row?.querySelector<HTMLElement>('.best')
+    if (row && card) row.scrollLeft = card.offsetLeft - (row.clientWidth - card.offsetWidth) / 2
+  }, [show, order])
   if (shown.length === 0) return null
   const best = f.best
   const byYear = sortEntries(all, 'year')
@@ -130,26 +119,19 @@ function Shelf({ f, show, order }: { f: FranchiseGroup; show: Show; order: Order
           </PosterLink>
         </div>
         <div className="bm">
-          <span className="eyebrow">Best match · unseen</span>
+          <span className="label">Best unseen match</span>
           <b>
             <FilmLink id={best.tmdb_id}>{best.title}</FilmLink>
           </b>
-          <span className="text-[0.8125rem] text-muted">
-            {best.year}
-            {best.tmdb_rating != null && ` · TMDB ${best.tmdb_rating.toFixed(1)}`}
-          </span>
-          <Gauge score={best.score} />
+          <span className="text-sm text-muted">{best.year}</span>
         </div>
       </div>
       <div className="strip">
-        <p className="label mb-2.5">
-          In this franchise · {order === 'score' ? 'ranked by score' : 'release order'}
-        </p>
-        <div className="row">
+        <div className="row" ref={strip}>
           {shown.map((e) => (
             <figure key={e.key} className={`fc m-0${e.best ? ' best' : ''}${e.seen ? ' seen' : ''}`}>
               <div className="pw">
-                <Tag e={e} />
+                {e.best && <span className="ptag">Best</span>}
                 <PosterLink id={e.id}>
                   <Poster id={e.id} title={e.title} path={e.poster} small />
                 </PosterLink>
@@ -158,23 +140,15 @@ function Shelf({ f, show, order }: { f: FranchiseGroup; show: Show; order: Order
                 <b>
                   <FilmLink id={e.id}>{e.title}</FilmLink>
                 </b>
-                <small>
-                  {e.year}
-                  {e.tmdb != null && ` · TMDB ${e.tmdb.toFixed(1)}`}
-                </small>
-                {e.seen ? (
-                  e.rating ? (
-                    <div className="mine">
-                      <Stars rating={e.rating} />
-                    </div>
-                  ) : (
-                    <small>seen, not rated</small>
-                  )
+                <small>{e.year}</small>
+                {!e.seen ? (
+                  <small>{e.match}% match</small>
+                ) : e.rating ? (
+                  <div className="mine">
+                    <Stars rating={e.rating} />
+                  </div>
                 ) : (
-                  <>
-                    <span className="pct">{e.match}% match</span>
-                    <small>score {e.score?.toFixed(1)}</small>
-                  </>
+                  <small>Seen, not rated</small>
                 )}
               </figcaption>
             </figure>
@@ -198,7 +172,7 @@ const SHOWS: [Show, string][] = [
 ]
 const ORDERS: [Order, string][] = [
   ['year', 'Release'],
-  ['score', 'Score'],
+  ['score', 'Ranked for you'],
 ]
 
 function FranchisesFor({ profile }: { profile: Profile }) {
@@ -221,30 +195,34 @@ function FranchisesFor({ profile }: { profile: Profile }) {
       {q.data && (
         <>
           <div className="tools">
-            <span className="label">Show</span>
-            {SHOWS.map(([v, label]) => (
-              <button
-                key={v}
-                type="button"
-                className={`chip${show === v ? ' sel' : ''}`}
-                aria-pressed={show === v}
-                onClick={() => setShow(v)}
-              >
-                {label}
-              </button>
-            ))}
-            <span className="label ml-3.5">Order</span>
-            {ORDERS.map(([v, label]) => (
-              <button
-                key={v}
-                type="button"
-                className={`chip${order === v ? ' sel' : ''}`}
-                aria-pressed={order === v}
-                onClick={() => setOrder(v)}
-              >
-                {label}
-              </button>
-            ))}
+            <span className="flex flex-wrap items-center gap-2">
+              <span className="label">Show</span>
+              {SHOWS.map(([v, label]) => (
+                <button
+                  key={v}
+                  type="button"
+                  className={`chip${show === v ? ' sel' : ''}`}
+                  aria-pressed={show === v}
+                  onClick={() => setShow(v)}
+                >
+                  {label}
+                </button>
+              ))}
+            </span>
+            <span className="flex flex-wrap items-center gap-2">
+              <span className="label">Order</span>
+              {ORDERS.map(([v, label]) => (
+                <button
+                  key={v}
+                  type="button"
+                  className={`chip${order === v ? ' sel' : ''}`}
+                  aria-pressed={order === v}
+                  onClick={() => setOrder(v)}
+                >
+                  {label}
+                </button>
+              ))}
+            </span>
           </div>
           {q.data.franchises.map((f, i) => (
             <Fragment key={f.franchise}>

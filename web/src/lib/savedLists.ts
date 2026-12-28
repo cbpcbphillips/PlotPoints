@@ -20,11 +20,19 @@ interface Saved {
   page: RecommendResponse
 }
 
+let held = false
+
+/** While the example list is in use, nothing is saved. Set by write() in profile.tsx. */
+export function holdSaving(on: boolean): void {
+  held = on
+}
+
 export function keyString(queryKey: readonly unknown[]): string {
   return JSON.stringify(queryKey)
 }
 
 export function saveList(key: string, page: RecommendResponse, now = Date.now()): void {
+  if (held) return
   try {
     const record: Saved = { shape: SHAPE, key, savedAt: now, page }
     localStorage.setItem(KEY, JSON.stringify(record))

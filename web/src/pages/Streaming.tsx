@@ -4,11 +4,12 @@ import { FilmLink, PosterLink } from '../components/FilmLink'
 import { NeedProfile } from '../components/NeedProfile'
 import { Poster } from '../components/Poster'
 import { Ad, Shell } from '../components/Shell'
-import { Gauge, Sig } from '../components/Signals'
+import { ScoreDetails } from '../components/Signals'
 import { ErrorNote, Loading } from '../components/States'
 import { api } from '../lib/api'
 import { tmdbWatchUrl } from '../lib/format'
 import { effectiveFilms, useProfile, type Profile } from '../lib/profile'
+import { reasonFor } from '../lib/reason'
 import type { Result } from '../lib/types'
 
 const KEY = 'pp-services'
@@ -66,6 +67,7 @@ function StreamingFor({ profile }: { profile: Profile }) {
   const [chosen, setChosen] = useState<string[]>(readServices)
   const [skipped, setSkipped] = useState(0)
   const [leaving, setLeaving] = useState(false)
+  const ratings = new Map(profile.films.map((f) => [f.tmdb_id, f.rating]))
 
   const lists = useQueries({
     queries: chosen.map((svc) => ({
@@ -175,41 +177,36 @@ function StreamingFor({ profile }: { profile: Profile }) {
                       <Poster id={r.tmdb_id} title={r.title} path={r.poster_path} />
                     </PosterLink>
                   </div>
-                  <div>
-                    <p className="eyebrow m-0">
+                  <div className="min-w-0">
+                    <p className="label m-0">
                       {skipped + i + 1} of {picks.length} · {on.join(' · ')}
                     </p>
                     <h2>
                       <FilmLink id={r.tmdb_id}>{r.title}</FilmLink>
                     </h2>
                     <p className="m-0 text-muted">
-                      {[
-                        r.year,
-                        r.genres.slice(0, 2).join(', '),
-                        r.runtime && `${r.runtime} min`,
-                        r.tmdb_rating != null && `TMDB ${r.tmdb_rating.toFixed(1)}`,
-                      ]
+                      {[r.year, r.genres.slice(0, 2).join(', '), r.runtime && `${r.runtime} min`]
                         .filter(Boolean)
                         .join(' · ')}
                     </p>
-                    <div className="my-3.5">
-                      <Gauge score={r.score} />
-                    </div>
-                    <Sig r={r} />
+                    <p className="reason">{reasonFor(r, ratings)}</p>
                     {i === 0 && (
-                      <div className="acts">
-                        <a
-                          className="btn primary lg"
-                          href={tmdbWatchUrl(r.tmdb_id)}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          <span aria-hidden="true">▶</span> Watch
-                        </a>
-                        <button className="btn ghost" type="button" onClick={advance}>
-                          Not tonight
-                        </button>
-                      </div>
+                      <>
+                        <div className="chips">
+                          <a
+                            className="btn primary lg"
+                            href={tmdbWatchUrl(r.tmdb_id)}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            Where to watch
+                          </a>
+                          <button className="btn secondary lg" type="button" onClick={advance}>
+                            Not tonight
+                          </button>
+                        </div>
+                        <ScoreDetails r={r} />
+                      </>
                     )}
                   </div>
                 </article>
@@ -218,19 +215,18 @@ function StreamingFor({ profile }: { profile: Profile }) {
           )}
         </div>
         {picks.length > skipped + 1 && (
-          <aside className="panel queue">
-            <p className="label m-0">Up next</p>
+          <aside className="panel queue" aria-labelledby="next">
+            <h2 id="next">Up next</h2>
             {picks.slice(skipped + 1, skipped + 6).map(({ r }) => (
               <div key={r.media_key} className="cc">
                 <PosterLink id={r.tmdb_id}>
                   <Poster id={r.tmdb_id} title={r.title} path={r.poster_path} small />
                 </PosterLink>
-                <div>
+                <div className="min-w-0">
                   <b>
                     <FilmLink id={r.tmdb_id}>{r.title}</FilmLink>
                   </b>
                   <small>{r.year}</small>
-                  <span className="pc">{r.score.toFixed(1)} score</span>
                 </div>
               </div>
             ))}

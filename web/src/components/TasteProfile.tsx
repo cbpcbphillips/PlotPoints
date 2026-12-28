@@ -27,7 +27,7 @@ function Bars({ items }: { items: Share[] }) {
 
 function Row({ k, v }: { k: string; v: string }) {
   return (
-    <div className="flex justify-between gap-3 border-t border-line py-2.5">
+    <div className="flex justify-between gap-3 border-t border-line py-2">
       <span className="text-muted">{k}</span>
       <b className="text-right">{v}</b>
     </div>
@@ -53,7 +53,7 @@ function CantUse({ films }: { films: MissingFilm[] }) {
         {films.map((m) => (
           <li
             key={`${m.tmdb_id ?? m.title}|${m.year}`}
-            className="flex flex-wrap justify-between gap-x-4 border-t border-line py-2.5"
+            className="flex flex-wrap justify-between gap-x-4 border-t border-line py-2"
           >
             <span>
               <b>{m.title}</b>
@@ -74,63 +74,26 @@ function Body({ s, missing }: { s: ProfileStats; missing: MissingFilm[] }) {
   const max = Math.max(...s.histogram.map((h) => h.count), 1)
   return (
     <>
-      <div className="tiles">
-        <div className="tile hl">
-          <p className="label m-0">Films</p>
-          <b>{s.films.toLocaleString()}</b>
-        </div>
-        <div className="tile">
-          <p className="label m-0">Rated</p>
-          <b>{s.rated.toLocaleString()}</b>
-        </div>
-        <div className="tile">
-          <p className="label m-0">Average</p>
-          <b>
-            {s.average_rating != null ? (
-              <>
-                {s.average_rating.toFixed(1)} <span aria-hidden="true">★</span>
-                <span className="sr-only"> out of 5</span>
-              </>
-            ) : (
-              '–'
-            )}
-          </b>
-        </div>
-        <div className="tile">
-          <p className="label m-0">Not in catalog</p>
-          <b>{s.not_in_catalog.toLocaleString()}</b>
-        </div>
-      </div>
-
-      <div className="panel mt-4">
-        <div className="flex items-baseline justify-between">
-          <h2>Your rating spread</h2>
-          <span className="label">{s.rated.toLocaleString()} ratings</span>
-        </div>
-        <div className="hist" role="img" aria-label="Rating histogram">
-          {s.histogram.map((h) => (
-            <div key={h.rating}>
-              <i style={{ '--v': Math.round((100 * h.count) / max) } as CSSProperties} />
-              {HALF(h.rating)}
-            </div>
-          ))}
-        </div>
-        <p className="mb-0 mt-3 text-sm text-muted">
-          Liked films (above 3★) pull hardest. Below 3★ steers matches away.
-        </p>
-      </div>
-
-      <div className="mt-4 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(250px,1fr))]">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="panel">
-          <h2 className="mb-3">Top genres</h2>
-          <Bars items={s.genres} />
+          <div className="flex items-baseline justify-between">
+            <h2>Your rating spread</h2>
+            <span className="label">{s.rated.toLocaleString()} ratings</span>
+          </div>
+          <div className="hist" role="img" aria-label="Rating histogram">
+            {s.histogram.map((h) => (
+              <div key={h.rating}>
+                <i style={{ '--v': Math.round((100 * h.count) / max) } as CSSProperties} />
+                {HALF(h.rating)}
+              </div>
+            ))}
+          </div>
+          <p className="mb-0 mt-3 text-sm text-muted">
+            Liked films (above 3★) pull hardest. Below 3★ steers matches away.
+          </p>
         </div>
         <div className="panel">
-          <h2 className="mb-3">Eras</h2>
-          <Bars items={s.eras} />
-        </div>
-        <div className="panel">
-          <h2 className="mb-1.5">At a glance</h2>
+          <h2 className="mb-2">At a glance</h2>
           {s.average_runtime != null && <Row k="Average runtime" v={`${s.average_runtime} min`} />}
           {s.top_series && (
             <Row k="Most-watched series" v={`${s.top_series.name} · ${s.top_series.count} films`} />
@@ -144,25 +107,31 @@ function Body({ s, missing }: { s: ProfileStats; missing: MissingFilm[] }) {
           )}
         </div>
       </div>
+
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="panel">
+          <h2 className="mb-3">Top genres</h2>
+          <Bars items={s.genres} />
+        </div>
+        <div className="panel">
+          <h2 className="mb-3">Eras</h2>
+          <Bars items={s.eras} />
+        </div>
+      </div>
       <CantUse films={stillMissing(missing, s.missing_ids)} />
     </>
   )
 }
 
-/** What the history says about taste: counts, rating spread, genres, eras, a few facts. */
+/** What the history says about taste: rating spread, genres, eras, a few facts. */
 export function TasteProfile({ profile }: { profile: Profile }) {
   const q = useQuery({
     queryKey: ['profile', profile.importedAt, profile.films.length],
     queryFn: () => api.profile(profile.films),
   })
   return (
-    <section className="pt-2">
+    <section>
       <h2 className="sec">Your taste profile</h2>
-      {profile.source === 'username' && (
-        <p className="-mt-2 mb-3.5 text-sm text-muted">
-          Built from the latest entries on your feed. An export fills it in properly.
-        </p>
-      )}
       {q.isPending && <Loading what="your profile" />}
       {q.isError && <ErrorNote error={q.error} retry={() => q.refetch()} />}
       {q.data && <Body s={q.data} missing={profile.missing ?? []} />}

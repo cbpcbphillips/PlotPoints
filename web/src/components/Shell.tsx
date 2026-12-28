@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { ADS_ON, FEEDBACK_URL } from '../lib/env'
+import { useProfile } from '../lib/profile'
 import { resolvedTheme, toggleTheme, useSettings } from '../lib/settings'
 
 const TABS: [string, string][] = [
@@ -9,7 +10,10 @@ const TABS: [string, string][] = [
   ['Browse', '/browse'],
   ['Streaming', '/streaming'],
   ['Together', '/together'],
-  ['Import', '/import'],
+]
+// your own things, set apart from the places to find films
+const OWN_TABS: [string, string][] = [
+  ['Your history', '/import'],
   ['Settings', '/settings'],
 ]
 
@@ -17,7 +21,7 @@ const TABS: [string, string][] = [
 const PHONE_TABS = TABS.filter(([, to]) =>
   ['/for-you', '/browse', '/streaming', '/together'].includes(to),
 )
-const MORE_TABS = TABS.filter(([, to]) => !PHONE_TABS.some(([, t]) => t === to))
+const MORE_TABS = [...TABS, ...OWN_TABS].filter(([, to]) => !PHONE_TABS.some(([, t]) => t === to))
 
 const tabClass = ({ isActive }: { isActive: boolean }) => `navlink${isActive ? ' on' : ''}`
 
@@ -53,11 +57,11 @@ function ThemeButton() {
   return (
     <button
       type="button"
-      className="btn ghost"
+      className="themebtn"
       onClick={toggleTheme}
       aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
     >
-      <span aria-hidden="true">◐</span> {dark ? 'Dark' : 'Light'}
+      <span aria-hidden="true">◐</span>
     </button>
   )
 }
@@ -96,6 +100,13 @@ function TopBar({ nav }: { nav: boolean }) {
                   {label}
                 </NavLink>
               ))}
+              <span className="own">
+                {OWN_TABS.map(([label, to]) => (
+                  <NavLink key={to} to={to} className={tabClass}>
+                    {label}
+                  </NavLink>
+                ))}
+              </span>
             </nav>
             <PhoneNav />
           </>
@@ -123,7 +134,7 @@ export function TmdbMark({ className = 'h-3.5 w-auto' }: { className?: string })
 
 function Footer() {
   return (
-    <footer className="[&>a]:-my-0.5 [&>a]:py-0.5 mt-10 flex flex-wrap justify-center gap-x-5 gap-y-1.5 border-t border-line pt-[22px] text-sm text-muted sm:mt-14 sm:gap-x-6 lg:mt-16 lg:gap-x-7 lg:pt-7 lg:text-[0.9375rem]">
+    <footer className="[&>a]:-my-0.5 [&>a]:py-0.5 mt-10 flex flex-wrap justify-center gap-x-5 gap-y-1.5 border-t border-line pt-6 text-sm text-muted sm:mt-16 sm:gap-x-6">
       <Link to="/about">About and credits</Link>
       <Link to="/settings">Display settings</Link>
       <Link to="/privacy">Privacy</Link>
@@ -180,7 +191,7 @@ export function Ad({ kind }: { kind: AdKind }) {
       }
     >
       <div className="flex h-full flex-col items-center justify-center rounded-lg border border-dashed border-line-strong bg-surface text-center">
-        <span className="text-xs font-bold uppercase tracking-[0.08em] text-muted">
+        <span className="text-xs font-bold text-muted">
           Advertisement
         </span>
       </div>
@@ -211,6 +222,8 @@ export function Shell({
   title?: string
 }) {
   useDocumentTitle(title)
+  const { profile } = useProfile()
+  const { pathname } = useLocation()
   return (
     <div className="flex justify-center gap-6 overflow-x-clip pt-0 min-[1400px]:px-3">
       <a href="#main" className="skip">
@@ -220,6 +233,12 @@ export function Shell({
       <div className="zoomcol flex w-full max-w-[1240px] flex-col px-5 pb-28 sm:px-8 min-[1400px]:px-0">
         <TopBar nav={nav} />
         <main id="main" tabIndex={-1} className="flex-1 outline-none">
+          {profile?.example && (
+            <p role="status" className="notice">
+              This is an example list, not yours.{' '}
+              {pathname !== '/import' && <Link to="/import">Use your own history</Link>}
+            </p>
+          )}
           {children}
         </main>
         <Footer />

@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { useEffect, useMemo } from 'react'
+import { Fragment, useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { Backdrop } from '../components/Backdrop'
 import { FilmCard } from '../components/FilmCard'
@@ -7,12 +7,13 @@ import { FilmLink, PosterLink } from '../components/FilmLink'
 import { NeedProfile } from '../components/NeedProfile'
 import { Poster } from '../components/Poster'
 import { Ad, Shell } from '../components/Shell'
-import { Gauge, Sig, Stars } from '../components/Signals'
+import { ScoreDetails, Stars } from '../components/Signals'
 import { ErrorNote, Loading } from '../components/States'
 import { api } from '../lib/api'
 import { browsePath } from '../lib/browse'
 import { prettyDate, tmdbWatchUrl } from '../lib/format'
 import { effectiveFilms, useProfile, type Profile } from '../lib/profile'
+import { lovedFilms, reasonFor } from '../lib/reason'
 import { keyString, loadList, saveList } from '../lib/savedLists'
 import type { Enjoyed, Facet, Result } from '../lib/types'
 
@@ -86,8 +87,6 @@ export function useRecommendations(
   })
 }
 
-const LABELS = ['Closest film you rated', 'Second closest', 'Third closest']
-
 // Below these many liked films (rated above 3 stars, in the catalog) the taste profile is thin.
 const FEW_LIKED = 15
 const VERY_FEW_LIKED = 5
@@ -99,7 +98,7 @@ function ThinTaste({ liked, source }: { liked: number; source: Profile['source']
   return (
     <div
       role="status"
-      className="mt-4 rounded-lg border border-line border-l-4 border-l-accent bg-surface px-4 py-3 text-sm"
+      className="mt-4 rounded-lg border border-line border-l-4 border-l-muted bg-surface px-4 py-3 text-sm"
     >
       <b>{veryFew ? 'Not much to go on yet.' : 'Your taste profile is still small.'}</b> These picks
       come from {liked === 1 ? 'one film' : `${liked} films`} you rated above 3 stars, so they will
@@ -113,7 +112,39 @@ function ThinTaste({ liked, source }: { liked: number; source: Profile['source']
   )
 }
 
-function Hero({ r, asOf, onNope }: { r: Result; asOf: string | undefined; onNope: () => void }) {
+/** Why this film, naming the visitor's own films and stars. */
+function Reason({ r, ratings }: { r: Result; ratings: Map<number, number | null> }) {
+  const text = reasonFor(r, ratings)
+  if (!text) return null
+  const loved = lovedFilms(r, ratings).slice(0, 3)
+  if (!loved.length) return <p className="reason">{text}</p>
+  return (
+    <p className="reason">
+      Because you loved{' '}
+      {loved.map((b, i) => (
+        <Fragment key={b.tmdb_id}>
+          {i > 0 && (i === loved.length - 1 ? ' and ' : ', ')}
+          <b>
+            <FilmLink id={b.tmdb_id}>{b.title}</FilmLink>
+          </b>{' '}
+          <Stars rating={ratings.get(b.tmdb_id) as number} />
+        </Fragment>
+      ))}
+    </p>
+  )
+}
+
+function Hero({
+  r,
+  ratings,
+  asOf,
+  onNope,
+}: {
+  r: Result
+  ratings: Map<number, number | null>
+  asOf: string | undefined
+  onNope: () => void
+}) {
   return (
     <section className="hero" aria-labelledby="pick">
       <div className="lb">
@@ -125,89 +156,59 @@ function Hero({ r, asOf, onNope }: { r: Result; asOf: string | undefined; onNope
             <Poster id={r.tmdb_id} title={r.title} path={r.poster_path} />
           </PosterLink>
         </div>
-        <div className="txt">
-          <p className="eyebrow m-0">Recommended</p>
+        <div className="head">
           <h1 id="pick">
             <FilmLink id={r.tmdb_id}>{r.title}</FilmLink>
           </h1>
           <p className="meta m-0">
             {r.year && <span>{r.year}</span>}
             {r.runtime && <span>{r.runtime} min</span>}
+            {r.genres.length > 0 && (
+              <span>
+                {r.genres.map((g, i) => (
+                  <Fragment key={g}>
+                    {i > 0 && ', '}
+                    <Link to={browsePath('genre', g)} className="inline-block py-0.5 underline">
+                      {g}
+                    </Link>
+                  </Fragment>
+                ))}
+              </span>
+            )}
           </p>
-          {r.bundle && (
-            <p className="m-0 mt-2 text-sm text-muted">
-              Plus {r.bundle.more} more {r.bundle.franchise} films in your list.{' '}
-              <Link to="/franchises" className="font-semibold text-inherit underline">
-                See the series
-              </Link>
-            </p>
-          )}
-          {r.genres.length > 0 && (
-            <div className="chips mt-3">
-              {r.genres.map((g) => (
-                <Link key={g} to={browsePath('genre', g)} className="chip">
-                  {g}
-                </Link>
-              ))}
-            </div>
-          )}
-          <Gauge score={r.score} />
-          <Sig r={r} />
+        </div>
+        <div className="txt">
+          <Reason r={r} ratings={ratings} />
           <div className="chips">
             <a
-              className="btn primary"
+              className="btn primary lg"
               href={tmdbWatchUrl(r.tmdb_id)}
               target="_blank"
               rel="noreferrer"
             >
               Where to watch
             </a>
-            <button className="btn secondary" type="button" onClick={onNope}>
+            <button className="btn secondary lg" type="button" onClick={onNope}>
               Not for me
             </button>
           </div>
           {r.providers.length > 0 && (
-            <p className="avail">
-              <span className="label">Streaming (US)</span>
-              {r.providers.slice(0, 4).map((p) => (
-                <span key={p} className="chip">
-                  {p}
-                </span>
-              ))}
-              <span>{asOf ? `as of ${asOf} · ` : ''}via JustWatch</span>
+            <p className="m-0 mt-3 text-sm text-muted">
+              Streaming (US): {r.providers.slice(0, 4).join(', ')}
+              {asOf ? ` · as of ${asOf}` : ''} · via JustWatch
             </p>
           )}
+          {r.bundle && (
+            <p className="m-0 mt-1 text-sm text-muted">
+              Plus {r.bundle.more} more {r.bundle.franchise} films in your list.{' '}
+              <Link to="/franchises" className="inline-block py-0.5 text-inherit underline">
+                See the series
+              </Link>
+            </p>
+          )}
+          <ScoreDetails r={r} />
         </div>
       </div>
-    </section>
-  )
-}
-
-function Why({ r, ratings }: { r: Result; ratings: Map<number, number | null> }) {
-  const because = r.members[0]?.because ?? []
-  return (
-    <section className="panel" aria-labelledby="why">
-      <div className="why-head">
-        <h2 id="why">Why this pick</h2>
-        <span className="label">{because.length} films you rated</span>
-      </div>
-      <ol className="reasons">
-        {because.map((b, i) => {
-          const rating = ratings.get(b.tmdb_id) ?? null
-          return (
-            <li key={b.tmdb_id}>
-              <div>
-                <span className="award">{LABELS[i] ?? `Closest #${i + 1}`}</span>
-                <p>
-                  You {rating != null ? 'rated' : 'watched'} <b>{b.title}</b>{' '}
-                  {rating != null && <Stars rating={rating} />}
-                  <span className="sim">{b.match}% similar</span>
-                </p>
-              </div>
-            </li>
-          )
-        })}
-      </ol>
     </section>
   )
 }
@@ -220,20 +221,18 @@ function Why({ r, ratings }: { r: Result; ratings: Map<number, number | null> })
 function Wildcard({ pick }: { pick: Result }) {
   const o = pick.outside
   return (
-    <aside className="panel" aria-labelledby="wild">
-      <h2 id="wild">Step outside your comfort zone</h2>
+    <aside className="panel max-w-3xl" aria-label="Step outside your comfort zone">
       <div className="sp">
         <PosterLink id={pick.tmdb_id}>
           <Poster id={pick.tmdb_id} title={pick.title} path={pick.poster_path} />
         </PosterLink>
         <div>
-          <b className="font-title">
+          <b className="font-title text-xl">
             <FilmLink id={pick.tmdb_id}>{pick.title}</FilmLink>
           </b>
           <div className="meta">
             {pick.year && <span>{pick.year}</span>}
             {pick.genres.length > 0 && <span>{pick.genres.slice(0, 2).join(', ')}</span>}
-            {pick.tmdb_rating != null && <span>TMDB {pick.tmdb_rating.toFixed(1)}</span>}
           </div>
           {o && (
             <p>
@@ -311,6 +310,7 @@ function ForYouFor({ profile, onNope }: { profile: Profile; onNope: (id: number)
           <>
             <Hero
               r={top}
+              ratings={ratings}
               asOf={meta.data ? prettyDate(meta.data.providers_as_of) : undefined}
               onNope={() => onNope(top.tmdb_id)}
             />
@@ -319,37 +319,19 @@ function ForYouFor({ profile, onNope }: { profile: Profile; onNope: (id: number)
                 Showing your last list while we get a fresh one.
               </p>
             )}
-            <ThinTaste liked={q.data?.pages[0].liked_films ?? 0} source={profile.source} />
-            <Ad kind="leaderboard" />
-            <div className="two" style={wildcard ? undefined : { gridTemplateColumns: '1fr' }}>
-              <Why r={top} ratings={ratings} />
-              {wildcard && <Wildcard pick={wildcard} />}
-            </div>
-
-            {enjoyed.length > 0 && (
-              <>
-                <h2 className="sec">
-                  The films <em>shaping</em> your picks
-                </h2>
-                <p className="m-0 mb-3 max-w-[62ch] text-sm text-muted">
-                  From everything you rated, these pull hardest on your recommendations.
-                </p>
-                <div className="row">
-                  {enjoyed.map((e) => (
-                    <EnjoyedCard key={e.media_key} e={e} />
-                  ))}
-                </div>
-              </>
+            {!profile.example && (
+              <ThinTaste liked={q.data?.pages[0].liked_films ?? 0} source={profile.source} />
             )}
+            <Ad kind="leaderboard" />
 
-            <h2 className="sec">Other recommendations</h2>
+            <h2 className="sec">More for you</h2>
             <div className="row">
               {rest.map((r) => (
                 <FilmCard key={r.media_key} r={r} />
               ))}
             </div>
             {q.hasNextPage && (
-              <div className="flex justify-center pt-6">
+              <div className="flex justify-center pt-4">
                 <button
                   type="button"
                   className="btn secondary lg"
@@ -361,11 +343,11 @@ function ForYouFor({ profile, onNope }: { profile: Profile; onNope: (id: number)
               </div>
             )}
             <Ad kind="infeed" />
+
             {branchOut.length > 0 && (
               <>
-                <h2 className="sec">
-                  Branch <em>out</em>
-                </h2>
+                <h2 className="sec">Branch out</h2>
+                <p className="secline">Ranked for you, but spread away from the picks above.</p>
                 <div className="row">
                   {branchOut.map((r) => (
                     <FilmCard key={r.media_key} r={r} />
@@ -373,8 +355,29 @@ function ForYouFor({ profile, onNope }: { profile: Profile; onNope: (id: number)
                 </div>
               </>
             )}
+
+            {wildcard && (
+              <>
+                <h2 className="sec">Step outside your comfort zone</h2>
+                <Wildcard pick={wildcard} />
+              </>
+            )}
+
+            {enjoyed.length > 0 && (
+              <>
+                <h2 className="sec">The films shaping your picks</h2>
+                <p className="secline">
+                  From everything you rated, these pull hardest on your recommendations.
+                </p>
+                <div className="row">
+                  {enjoyed.map((e) => (
+                    <EnjoyedCard key={e.media_key} e={e} />
+                  ))}
+                </div>
+              </>
+            )}
             {q.data?.pages[0].unmatched_films ? (
-              <p className="pt-8 text-center text-sm text-muted">
+              <p className="pt-10 text-center text-sm text-muted">
                 {q.data.pages[0].unmatched_films} of your films are not in the catalog, so they
                 could not be used.
               </p>

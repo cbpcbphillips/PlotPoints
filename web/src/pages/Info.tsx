@@ -10,9 +10,9 @@ import { useProfile } from '../lib/profile'
 
 function Block({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
   return (
-    <section id={id} className="border-t border-line py-8 lg:py-10">
-      <h2 className="m-0 mb-3 text-2xl font-bold lg:text-[1.875rem]">{title}</h2>
-      <div className="flex max-w-[44em] flex-col gap-3 text-[1.0625rem] text-muted lg:text-lg">
+    <section id={id} className="border-t border-line py-10">
+      <h2 className="sec mb-3 mt-0">{title}</h2>
+      <div className="flex max-w-[44em] flex-col gap-3 text-base text-muted">
         {children}
       </div>
     </section>
@@ -43,6 +43,11 @@ export function About() {
       </Block>
 
       <Block title="What the numbers mean">
+        <p className="m-0">
+          Film lists give the reason for a pick instead of these numbers. You will find them under
+          &ldquo;How this was scored&rdquo; on For you and Streaming. Match also appears on
+          Franchises and film pages, and the TMDB rating on film pages.
+        </p>
         <p className="m-0">
           <b>Score</b> is what the list is ordered by. Each film you rated highly is compared with
           every candidate, corrected for films that are close to everything, and weighted by how
@@ -238,7 +243,7 @@ export function Privacy() {
               type="button"
               disabled={busy}
               onClick={() => remove(profile.deletionToken!)}
-              className="press min-h-[52px] cursor-pointer rounded-xl border-0 bg-accent px-7 py-3 text-lg font-bold text-on disabled:opacity-60"
+              className="btn primary lg"
             >
               Delete my stored ratings
             </button>
@@ -272,12 +277,12 @@ export function Privacy() {
             placeholder="Deletion token"
             autoComplete="off"
             spellCheck={false}
-            className="min-h-[52px] min-w-0 flex-[1_1_280px] rounded-[10px] border-[1.5px] border-field bg-bg px-4 text-lg text-ink"
+            className="min-h-12 min-w-0 flex-[1_1_280px] rounded-lg border-[1.5px] border-field bg-bg px-4 text-base text-ink"
           />
           <button
             type="submit"
             disabled={busy || !token.trim()}
-            className="press min-h-[52px] cursor-pointer rounded-xl border-0 bg-surface2 px-7 text-lg font-bold text-ink disabled:opacity-60"
+            className="btn secondary lg"
           >
             Delete with token
           </button>
